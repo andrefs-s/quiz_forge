@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz Forge — Generatore di esercizi di matematica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4f6f4;
+    --grid-line: #dbe4e0;
+    --ink: #1c2a2e;
+    --ink-soft: #56666a;
+    --teal: #0e6b62;
+    --teal-dark: #0a4d47;
+    --amber: #d99a2b;
+    --coral: #c85450;
+    --card-bg: #ffffff;
+    --border: #c8d3cf;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
+  }
+
+  header.masthead {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 44px;
+    margin: 0 0 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 var(--border), 0 8px 24px -16px rgba(14, 107, 98, 0.25);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .card h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 21px;
+    margin: 0 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card h2 .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--teal);
+    border: 1.5px solid var(--teal);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 10px;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .pill-row:last-child { margin-bottom: 0; }
+
+  .pill {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--paper);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .pill:hover { border-color: var(--teal); color: var(--teal); }
+
+  .pill.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+
+  .dial-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dial {
+    flex: 1;
+    text-align: center;
+    padding: 14px 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--paper);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .dial .dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 6px; }
+  .dial .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+  .dial.active .dot { background: #fff; }
+  .dial .lbl { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+  .dial.active .lbl { color: #fff; }
+  .dial.active { background: var(--amber); border-color: var(--amber); }
+  .dial:hover:not(.active) { border-color: var(--amber); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-primary:disabled { background: var(--border); cursor: not-allowed; }
+
+  .btn-secondary {
+    padding: 12px 20px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--teal);
+    border: 1.5px solid var(--teal);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: rgba(14,107,98,0.08); }
+
+  /* Quiz screen */
+  .progress-track {
+    height: 6px;
+    background: var(--grid-line);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--amber);
+    transition: width 0.3s ease;
+  }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+  }
+
+  .question-text {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 24px;
+  }
+
+  .answer-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .answer-input:focus { outline: none; border-color: var(--teal); }
+  .answer-input.correct { border-color: var(--teal); background: #eaf5f3; }
+  .answer-input.wrong { border-color: var(--coral); background: #fbecec; }
+
+  .feedback {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    min-height: 20px;
+  }
+  .feedback.correct { color: var(--teal); }
+  .feedback.wrong { color: var(--coral); }
+
+  /* Results screen */
+  .score-display {
+    text-align: center;
+    padding: 12px 0 28px;
+  }
+  .score-number {
+    font-family: 'Fraunces', serif;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--teal);
+    line-height: 1;
+  }
+  .score-label {
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  .review-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--grid-line);
+    font-size: 14px;
+  }
+  .review-item:last-child { border-bottom: none; }
+  .review-item .q { font-family: 'IBM Plex Mono', monospace; color: var(--ink-soft); }
+  .review-item .a { font-weight: 600; }
+  .review-item.correct .a { color: var(--teal); }
+  .review-item.wrong .a { color: var(--coral); }
+
+  .btn-group { display: flex; gap: 10px; margin-top: 8px; }
+  .btn-group .btn-primary, .btn-group .btn-secondary { flex: 1; }
+
+  .hidden { display: none !important; }
+
+  footer {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 32px;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">Quiz Forge</div>
+    <h1>Genera schede di esercizi</h1>
+    <p class="subtitle">Scegli argomento e difficoltà, genera una scheda di esercizi di matematica pronta per l'allievo — a schermo o da stampare.</p>
+  </header>
+
+  <!-- SETUP SCREEN -->
+  <section id="setup-screen" class="card">
+    <h2><span class="num">1</span>Argomento</h2>
+    <div class="pill-row" id="topic-row"></div>
+
+    <h2><span class="num">2</span>Difficoltà</h2>
+    <div class="dial-row" id="difficulty-row"></div>
+
+    <h2 style="margin-top:24px;"><span class="num">3</span>Numero di domande</h2>
+    <div class="pill-row" id="count-row"></div>
+
+    <button class="btn-primary" id="start-btn" style="margin-top:8px;">Genera scheda</button>
+  </section>
+
+  <!-- QUIZ SCREEN -->
+  <section id="quiz-screen" class="card hidden">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="quiz-meta">
+      <span id="quiz-progress-label">Domanda 1 di 10</span>
+      <span id="quiz-score-label">Punteggio: 0</span>
+    </div>
+    <p class="question-text" id="question-text">—</p>
+    <input type="text" class="answer-input" id="answer-input" placeholder="Scrivi la risposta..." inputmode="decimal" autocomplete="off" />
+    <p class="feedback" id="feedback"></p>
+    <button class="btn-primary" id="check-btn">Verifica</button>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section id="results-screen" class="card hidden">
+    <div class="score-display">
+      <div class="score-number" id="final-score">0/0</div>
+      <div class="score-label" id="score-comment">Ottimo lavoro!</div>
+    </div>
+    <div id="review-list"></div>
+    <div class="btn-group no-print" style="margin-top: 24px;">
+      <button class="btn-secondary" id="print-btn">Stampa scheda</button>
+      <button class="btn-primary" id="restart-btn">Nuova scheda</button>
+    </div>
+  </section>
+
+  <footer class="no-print">generato con quiz-forge · progetto open source</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- State ----------
+  const state = {
+    topic: "arithmetic",
+    difficulty: "medium",
+    count: 10,
+    questions: [],
+    current: 0,
+    score: 0,
+    answers: [], // {question, userAnswer, correctAnswer, isCorrect}
+  };
+
+  const TOPICS = [
+    { id: "arithmetic", label: "Aritmetica" },
+    { id: "linear", label: "Equazioni 1° grado" },
+    { id: "fractions", label: "Frazioni" },
+    { id: "powers", label: "Potenze" },
+    { id: "geometry", label: "Geometria" },
+  ];
+
+  const DIFFICULTIES = [
+    { id: "easy", label: "Facile", dots: 1 },
+    { id: "medium", label: "Media", dots: 2 },
+    { id: "hard", label: "Difficile", dots: 3 },
+  ];
+
+  const COUNTS = [5, 10, 15, 20];
+
+  // ---------- Helpers ----------
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+  function simplifyFraction(num, den) {
+    if (den < 0) { num = -num; den = -den; }
+    const g = gcd(Math.abs(num), Math.abs(den)) || 1;
+    return [num / g, den / g];
+  }
+
+  // ---------- Question generators ----------
+  // Each generator returns { text, answer, accept(userInput) }
+  const GENERATORS = {
+    arithmetic: (diff) => {
+      const ranges = { easy: 20, medium: 100, hard: 1000 };
+      const max = ranges[diff];
+      const ops = diff === "easy" ? ["+", "-"] : ["+", "-", "×"];
+      const op = ops[randInt(0, ops.length - 1)];
+      let a = randInt(1, max), b = randInt(1, max), answer;
+      if (op === "+") answer = a + b;
+      else if (op === "-") { if (b > a) [a, b] = [b, a]; answer = a - b; }
+      else { a = randInt(2, Math.min(20, max)); b = randInt(2, Math.min(20, max)); answer = a * b; }
+      return { text: `${a} ${op} ${b} = ?`, answer };
+    },
+
+    linear: (diff) => {
+      // a*x + b = c, integer solution
+      const maxA = diff === "easy" ? 5 : diff === "medium" ? 9 : 15;
+      const maxX = diff === "easy" ? 10 : diff === "medium" ? 20 : 30;
+      let a = randInt(2, maxA);
+      const x = randInt(-maxX, maxX) || 1;
+      const b = randInt(-20, 20);
+      const c = a * x + b;
+      const bTerm = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+      return { text: `${a}x ${bTerm} = ${c}  →  x = ?`, answer: x };
+    },
+
+    fractions: (diff) => {
+      const maxDen = diff === "easy" ? 6 : diff === "medium" ? 10 : 14;
+      const d1 = randInt(2, maxDen), d2 = randInt(2, maxDen);
+      const n1 = randInt(1, d1 - 1), n2 = randInt(1, d2 - 1);
+      const opUseSub = Math.random() < 0.5 && diff !== "easy";
+      const commonNum = opUseSub ? (n1 * d2 - n2 * d1) : (n1 * d2 + n2 * d1);
+      const commonDen = d1 * d2;
+      const [simpNum, simpDen] = simplifyFraction(commonNum, commonDen);
+      const opSymbol = opUseSub ? "-" : "+";
+      const answerStr = simpDen === 1 ? `${simpNum}` : `${simpNum}/${simpDen}`;
+      return {
+        text: `${n1}/${d1} ${opSymbol} ${n2}/${d2} = ?  (forma a/b ridotta ai minimi termini)`,
+        answer: answerStr,
+        isFraction: true,
+      };
+    },
+
+    powers: (diff) => {
+      const base = diff === "easy" ? randInt(2, 6) : diff === "medium" ? randInt(2, 9) : randInt(2, 12);
+      const exp = diff === "easy" ? randInt(2, 3) : diff === "medium" ? randInt(2, 4) : randInt(2, 5);
+      return { text: `${base}^${exp} = ?`, answer: Math.pow(base, exp) };
+    },
+
+    geometry: (diff) => {
+      const shapes = diff === "easy" ? ["rect_area"] : diff === "medium" ? ["rect_area", "rect_perim", "tri_area"] : ["rect_area", "rect_perim", "tri_area", "circle_area"];
+      const shape = shapes[randInt(0, shapes.length - 1)];
+      if (shape === "rect_area") {
+        const w = randInt(2, 20), h = randInt(2, 20);
+        return { text: `Rettangolo: base = ${w}, altezza = ${h}. Area = ?`, answer: w * h };
+      }
+      if (shape === "rect_perim") {
+        const w = randInt(2, 20), h = randInt(2, 20);
+        return { text: `Rettangolo: base = ${w}, altezza = ${h}. Perimetro = ?`, answer: 2 * (w + h) };
+      }
+      if (shape === "tri_area") {
+        const b = randInt(2, 20) * 2, h = randInt(2, 20); // ensure integer area
+        return { text: `Triangolo: base = ${b}, altezza = ${h}. Area = ?`, answer: (b * h) / 2 };
+      }
+      // circle_area, rounded to 2 decimals, pi = 3.14
+      const r = randInt(2, 15);
+      const area = Math.round(3.14 * r * r * 100) / 100;
+      return { text: `Cerchio: raggio = ${r}. Area = ? (usa π ≈ 3.14, arrotonda a 2 decimali)`, answer: area };
+    },
+  };
+
+  function generateQuestions(topic, difficulty, count) {
+    const gen = GENERATORS[topic];
+    const qs = [];
+    for (let i = 0; i < count; i++) qs.push(gen(difficulty));
+    return qs;
+  }
+
+  function checkAnswer(question, userInput) {
+    const trimmed = String(userInput).trim().replace(",", ".");
+    if (question.isFraction) {
+      return trimmed.replace(/\s/g, "") === String(question.answer).replace(/\s/g, "");
+    }
+    const numeric = parseFloat(trimmed);
+    if (Number.isNaN(numeric)) return false;
+    return Math.abs(numeric - question.answer) < 0.01;
+  }
+
+  // ---------- UI: setup screen ----------
+  const topicRow = document.getElementById("topic-row");
+  const difficultyRow = document.getElementById("difficulty-row");
+  const countRow = document.getElementById("count-row");
+
+  TOPICS.forEach((t) => {
+    const pill = document.createElement("button");
+    pill.className = "pill" + (t.id === state.topic ? " active" : "");
+    pill.textContent = t.label;
+    pill.dataset.id = t.id;
+    pill.addEventListener("click", () => {
+      state.topic = t.id;
+      [...topicRow.children].forEach((c) => c.classList.toggle("active", c === pill));
+    });
+    topicRow.appendChild(pill);
+  });
+
+  DIFFICULTIES.forEach((d) => {
+    const dial = document.createElement("button");
+    dial.className = "dial" + (d.id === state.difficulty ? " active" : "");
+    const dots = document.createElement("div");
+    dots.className = "dots";
+    for (let i = 0; i < 3; i++) {
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      if (i < d.dots) dot.style.opacity = "1"; else dot.style.opacity = "0.35";
+      dots.appendChild(dot);
+    }
+    const lbl = document.createElement("div");
+    lbl.className = "lbl";
+    lbl.textContent = d.label;
+    dial.appendChild(dots);
+    dial.appendChild(lbl);
+    dial.addEventListener("click", () => {
+      state.difficulty = d.id;
+      [...difficultyRow.children].forEach((c) => c.classList.toggle("active", c === dial));
+    });
+    difficultyRow.appendChild(dial);
+  });
+
+  COUNTS.forEach((n) => {
+    const pill = document.createElement("button");
+    pill.className = "pill" + (n === state.count ? " active" : "");
+    pill.textContent = n;
+    pill.addEventListener("click", () => {
+      state.count = n;
+      [...countRow.children].forEach((c) => c.classList.toggle("active", c === pill));
+    });
+    countRow.appendChild(pill);
+  });
+
+  // ---------- Screen elements ----------
+  const setupScreen = document.getElementById("setup-screen");
+  const quizScreen = document.getElementById("quiz-screen");
+  const resultsScreen = document.getElementById("results-screen");
+
+  const progressFill = document.getElementById("progress-fill");
+  const progressLabel = document.getElementById("quiz-progress-label");
+  const scoreLabel = document.getElementById("quiz-score-label");
+  const questionText = document.getElementById("question-text");
+  const answerInput = document.getElementById("answer-input");
+  const feedback = document.getElementById("feedback");
+  const checkBtn = document.getElementById("check-btn");
+
+  function showQuestion() {
+    const q = state.questions[state.current];
+    questionText.textContent = q.text;
+    answerInput.value = "";
+    answerInput.className = "answer-input";
+    feedback.textContent = "";
+    feedback.className = "feedback";
+    checkBtn.textContent = "Verifica";
+    progressLabel.textContent = `Domanda ${state.current + 1} di ${state.questions.length}`;
+    scoreLabel.textContent = `Punteggio: ${state.score}`;
+    progressFill.style.width = `${(state.current / state.questions.length) * 100}%`;
+    answerInput.focus();
+  }
+
+  let awaitingNext = false;
+
+  function handleCheck() {
+    if (awaitingNext) {
+      advance();
+      return;
+    }
+    const q = state.questions[state.current];
+    const isCorrect = checkAnswer(q, answerInput.value);
+    state.answers.push({ text: q.text, userAnswer: answerInput.value || "(vuoto)", correctAnswer: q.answer, isCorrect });
+    if (isCorrect) {
+      state.score++;
+      answerInput.className = "answer-input correct";
+      feedback.textContent = "Corretto!";
+      feedback.className = "feedback correct";
+    } else {
+      answerInput.className = "answer-input wrong";
+      feedback.textContent = `Non corretto. Risposta: ${q.answer}`;
+      feedback.className = "feedback wrong";
+    }
+    scoreLabel.textContent = `Punteggio: ${state.score}`;
+    checkBtn.textContent = state.current === state.questions.length - 1 ? "Vedi risultati" : "Prossima →";
+    awaitingNext = true;
+  }
+
+  function advance() {
+    awaitingNext = false;
+    state.current++;
+    if (state.current >= state.questions.length) {
+      showResults();
+    } else {
+      showQuestion();
+    }
+  }
+
+  checkBtn.addEventListener("click", handleCheck);
+  answerInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleCheck();
+  });
+
+  // ---------- Results ----------
+  const finalScoreEl = document.getElementById("final-score");
+  const scoreCommentEl = document.getElementById("score-comment");
+  const reviewList = document.getElementById("review-list");
+
+  function showResults() {
+    quizScreen.classList.add("hidden");
+    resultsScreen.classList.remove("hidden");
+    progressFill.style.width = "100%";
+
+    finalScoreEl.textContent = `${state.score}/${state.questions.length}`;
+    const pct = state.score / state.questions.length;
+    scoreCommentEl.textContent =
+      pct === 1 ? "Perfetto! Tutte corrette." :
+      pct >= 0.8 ? "Ottimo lavoro!" :
+      pct >= 0.5 ? "Buon punteggio, si può migliorare." :
+      "Serve un ripasso su questo argomento.";
+
+    reviewList.innerHTML = "";
+    state.answers.forEach((a, i) => {
+      const row = document.createElement("div");
+      row.className = "review-item " + (a.isCorrect ? "correct" : "wrong");
+      row.innerHTML = `
+        <span class="q">${i + 1}. ${a.text}</span>
+        <span class="a">${a.isCorrect ? "✓" : `✗ (${a.correctAnswer})`}</span>
+      `;
+      reviewList.appendChild(row);
+    });
+  }
+
+  // ---------- Navigation ----------
+  document.getElementById("start-btn").addEventListener("click", () => {
+    state.questions = generateQuestions(state.topic, state.difficulty, state.count);
+    state.current = 0;
+    state.score = 0;
+    state.answers = [];
+    setupScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    showQuestion();
+  });
+
+  document.getElementById("restart-btn").addEventListener("click", () => {
+    resultsScreen.classList.add("hidden");
+    setupScreen.classList.remove("hidden");
+  });
+
+  document.getElementById("print-btn").addEventListener("click", () => {
+    window.print();
+  });
+})();
+</script>
+
+</body>
+</html>
